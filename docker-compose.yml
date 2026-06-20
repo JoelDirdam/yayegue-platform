@@ -1,0 +1,55 @@
+# Ejecutar desde platform/:  docker compose up -d
+# Requiere api/.env con POSTGRES_* y PGADMIN_* (ver api/.env.example)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: yayegue_postgres
+    restart: unless-stopped
+    env_file:
+      - ../api/.env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-yayegue_db}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - yayegue_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-yayegue_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: yayegue_pgadmin
+    restart: unless-stopped
+    env_file:
+      - ../api/.env
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@yayegue.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin}
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - yayegue_network
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+    name: yayegue_postgres_data
+  pgadmin_data:
+    name: yayegue_pgadmin_data
+
+networks:
+  yayegue_network:
+    name: yayegue_network
+    driver: bridge

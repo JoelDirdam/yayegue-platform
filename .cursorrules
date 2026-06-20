@@ -1,0 +1,126 @@
+# Yayegue Platform — Reglas globales (full-stack)
+## Sistema de Agendas Virtuales · Laravel + Flutter · MVP
+
+---
+
+## Repos del proyecto
+
+| Repo | Ruta local (monorepo) | Descripción |
+|------|----------------------|-------------|
+| yayegue-api | `../api/` | Laravel 11 · API REST · Sanctum |
+| yayegue-app | `../app/` | Flutter 3 · BLoC · GoRouter |
+| yayegue-platform | `.` | Docs · Docker · workspace Cursor |
+
+Documentación: `docs/architecture.md`, `docs/api-contract.md`, `docs/auth-flow.md`
+
+OpenAPI (contrato API): `../api/storage/api-docs/api-docs.json`
+
+---
+
+## Contexto
+
+Yayegue es una plataforma **multi-tenant** de agendas virtuales para PYMES y profesionales
+independientes.
+
+**Stack:** Laravel 11 · Flutter 3 · PostgreSQL 16 · Sanctum · Docker Compose
+
+---
+
+## Roles (MVP — solo 2)
+
+| Rol | Código BD | Descripción |
+|-----|-----------|-------------|
+| Dueño de negocio | `specialist` | Gestiona negocio, servicios, agenda |
+| Cliente | `client` | Reserva citas |
+
+No hay STAFF, ADMIN ni GLOBAL_ADMIN en el MVP.
+
+---
+
+## Multi-tenant — NO NEGOCIABLE
+
+Todo modelo de negocio tiene `business_id`. Toda query filtra por `business_id`.
+Nunca exponer datos de un negocio a otro.
+
+Trait `BelongsToBusiness` en: `Service`, `AvailabilitySchedule`, `TimeBlock`, `Reservation`,
+`CustomerProfile`, `NotificationLog`.
+
+---
+
+## Modelo de datos
+
+Ver `docs/architecture.md` y migraciones en `../api/database/migrations/`.
+
+Reglas de reservas:
+1. `ends_at` = `starts_at + service.duration_minutes` (servidor).
+2. Sin traslapes pending|confirmed por business_id.
+3. Transacciones DB al crear/reprogramar.
+4. Cancelar = status cancelled; nunca DELETE.
+
+---
+
+## Motor de disponibilidad
+
+```
+slots = horario_negocio - time_blocks - reservas (pending|confirmed)
+```
+
+Endpoint: `GET /api/availability/slots?business_slug=&service_id=&from=&to=`
+
+**La app NUNCA calcula slots.**
+
+---
+
+## Fases del MVP
+
+| Fase | Contenido |
+|------|-----------|
+| 0 | Base técnica |
+| 1 | Auth |
+| 2 | Business, horarios, bloqueos |
+| 3 | Servicios |
+| 4 | AvailabilityService + slots |
+| 5 | Reservas |
+| 6 | Agenda UI Flutter |
+| 7 | Notificaciones |
+| 8 | Perfil público |
+| 9 | Stripe |
+| 10 | iOS |
+
+---
+
+## Lo que NO va en el MVP
+
+STAFF, ADMIN, chat, WhatsApp, reportes, CRM avanzado, pagos por cita, calendar sync,
+múltiples sucursales.
+
+---
+
+## Definition of Done
+
+1. Funciona con DemoSeeder.
+2. FormRequest para validación.
+3. Tests unitarios de reglas críticas.
+4. Tests feature del flujo completo.
+5. Sin lógica de negocio en controllers.
+6. Sin queries sin business_id en modelos tenant.
+7. Sin password/tokens en respuestas JSON.
+
+---
+
+## Comandos
+
+```bash
+# Docker (desde platform/)
+docker compose up -d
+
+# API
+cd ../api && php artisan migrate:fresh --seed && php artisan serve
+
+# App
+cd ../app && flutter run
+```
+
+---
+
+*Para tareas solo-API ver `../api/.cursorrules`. Para solo-Flutter ver `../app/.cursorrules`.*

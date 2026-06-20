@@ -1,0 +1,16 @@
+# SQL dumps locales (no versionar)
+sql/*.sql
+sql/*.dump
+sql/*.bak
+
+# Docker volumes locales
+postgres_data/
+pgadmin_data/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

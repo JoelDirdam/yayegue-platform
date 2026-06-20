@@ -1,0 +1,30 @@
+{
+  "folders": [
+    {
+      "path": "../api",
+      "name": "API (Laravel)"
+    },
+    {
+      "path": "../app",
+      "name": "App (Flutter)"
+    },
+    {
+      "path": ".",
+      "name": "Platform"
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/vendor": true,
+      "**/node_modules": true,
+      "**/.dart_tool": true,
+      "**/.phpunit.cache": true
+    },
+    "search.exclude": {
+      "**/vendor": true,
+      "**/node_modules": true,
+      "**/.dart_tool": true,
+      "**/storage/api-docs": false
+    }
+  }
+}
